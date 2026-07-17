@@ -1,0 +1,2 @@
+$ vite "--host" "127.0.0.1" "--port" "5173"
+[2m17:01:36[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
