@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint src",
-    "check": "pnpm run lint && pnpm run build",
+    "check": "oxlint src && tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

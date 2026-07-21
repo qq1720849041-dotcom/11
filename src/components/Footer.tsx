@@ -1,17 +1,14 @@
 import { ArrowUp, Camera, Clapperboard, Radio } from 'lucide-react'
+import { useState } from 'react'
 import { BrandMark } from './BrandMark'
+import { Modal } from './Modal'
 
+type Panel = 'Credits' | 'Privacy' | 'Media' | null
 export function Footer({ onInteract }: { onInteract: () => void }) {
-  const top = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); onInteract() }
-  return (
-    <footer className="footer">
-      <div className="footer-sun" /><div className="footer-skyline"><i /><i /><i /><i /><i /><i /><i /></div><div className="footer-palms"><i /><i /></div>
-      <div className="footer-inner">
-        <div className="footer-brand"><BrandMark /><p>A cinematic, unofficial fan-made experience created as an original design and development study.</p></div>
-        <div className="footer-links"><div><span>PROJECT</span><a href="#top">Concept Project</a><a href="#characters">Characters</a><a href="#vehicles">The Garage</a></div><div><span>INFORMATION</span><a href="#news">Credits</a><a href="#top">Privacy</a><a href="#trailer">Media</a></div></div>
-        <div className="footer-social"><span>STAY TUNED</span><div><a href="#news" aria-label="Social feed"><Camera /></a><a href="#trailer" aria-label="Video channel"><Clapperboard /></a><a href="#news" aria-label="Radio"><Radio /></a></div></div>
-      </div>
-      <div className="footer-bottom"><p>This is an unofficial fan-made concept project and is not affiliated with Rockstar Games or Take-Two Interactive.</p><button onClick={top}>BACK TO TOP <ArrowUp /></button></div>
-    </footer>
-  )
+  const [panel, setPanel] = useState<Panel>(null); const open = (value: Exclude<Panel, null>) => { setPanel(value); onInteract() }; const top = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); onInteract() }
+  return <footer className="footer"><div className="footer-sun"/><div className="footer-skyline"><i/><i/><i/><i/><i/><i/><i/></div><div className="footer-palms"><i/><i/></div><div className="footer-inner"><div className="footer-brand"><BrandMark/><p>A cinematic, unofficial fan-made experience created as an original design and development study.</p></div><div className="footer-links"><div><span>PROJECT</span><a href="#top">Concept Project</a><a href="#characters">Characters</a><a href="#vehicles">The Garage</a></div><div><span>INFORMATION</span><button onClick={() => open('Credits')}>Credits</button><button onClick={() => open('Privacy')}>Privacy</button><button onClick={() => open('Media')}>Media</button></div></div><div className="footer-social"><span>STAY TUNED</span><div><button onClick={() => open('Media')} aria-label="Open social media information"><Camera/></button><button onClick={() => open('Media')} aria-label="Open video information"><Clapperboard/></button><button onClick={() => open('Media')} aria-label="Open radio information"><Radio/></button></div></div></div><div className="footer-bottom"><p>This is an unofficial fan-made concept project and is not affiliated with Rockstar Games or Take-Two Interactive.</p><button onClick={top}>BACK TO TOP <ArrowUp/></button></div>
+    <Modal open={panel === 'Credits'} onClose={() => setPanel(null)} title="Credits" eyebrow="CONCEPT PROJECT"><div className="info-dialog"><p>Creative direction, interface design and development were produced as an original fan concept. District art and character imagery are original generated assets created for this project.</p><dl><div><dt>3D VEHICLE FOUNDATION</dt><dd>Khronos glTF Sample Assets “Toy Car” · CC0</dd></div><div><dt>ICONS</dt><dd>Lucide</dd></div><div><dt>VIDEO PLACEHOLDER</dt><dd>MDN CC0 media sample · replaceable</dd></div></dl></div></Modal>
+    <Modal open={panel === 'Privacy'} onClose={() => setPanel(null)} title="Privacy" eyebrow="LOCAL EXPERIENCE"><div className="info-dialog"><p>This static concept site does not collect personal information, use analytics, run advertising or transmit form data. It stores only two preferences in your browser: whether the intro has played during this session and your optional sound choice.</p></div></Modal>
+    <Modal open={panel === 'Media'} onClose={() => setPanel(null)} title="Media Notes" eyebrow="FAN-MADE EXPERIENCE"><div className="info-dialog"><p>All story names, brands and districts shown here are fictional. Media is presented solely as part of a non-commercial design study. No official Rockstar Games logos, characters, trailers or website code are included.</p></div></Modal>
+  </footer>
 }

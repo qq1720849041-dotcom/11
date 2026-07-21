@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './App.css'
+import './upgrade.css'
 import { CharacterDossiers } from './components/CharacterDossiers'
 import { CityExplorer } from './components/CityExplorer'
 import { Footer } from './components/Footer'
@@ -40,6 +41,12 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('intro-active', intro)
     return () => document.documentElement.classList.remove('intro-active')
+  }, [intro])
+
+  useEffect(() => {
+    if (intro || !window.location.hash) return
+    const timer = window.setTimeout(() => document.querySelector(window.location.hash)?.scrollIntoView(), 120)
+    return () => window.clearTimeout(timer)
   }, [intro])
 
   useEffect(() => {

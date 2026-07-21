@@ -4,7 +4,6 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { media } from '../config/media'
 import { BrandMark } from './BrandMark'
-
 gsap.registerPlugin(ScrollTrigger)
 
 type Props = { onTrailer: () => void; onInteract: () => void }
@@ -12,40 +11,24 @@ type Props = { onTrailer: () => void; onInteract: () => void }
 export function Hero({ onTrailer, onInteract }: Props) {
   const root = useRef<HTMLElement>(null)
   useEffect(() => {
-    const node = root.current
-    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const node = root.current; if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
-      gsap.to('.hero-image', { scale: 1.14, yPercent: 8, ease: 'none', scrollTrigger: { trigger: node, start: 'top top', end: 'bottom top', scrub: 1.2 } })
-      gsap.to('.hero-content', { yPercent: 36, scale: .88, opacity: .18, ease: 'none', scrollTrigger: { trigger: node, start: '15% top', end: 'bottom top', scrub: 1 } })
-      gsap.to('.hero-vignette', { opacity: .95, scrollTrigger: { trigger: node, start: 'top top', end: 'bottom top', scrub: true } })
-    }, node)
-    return () => ctx.revert()
+      gsap.utils.toArray<HTMLElement>('.hero-depth').forEach((layer) => gsap.to(layer, { yPercent: Number(layer.dataset.scroll ?? 8), scale: 1 + Number(layer.dataset.scroll ?? 8) / 180, ease: 'none', scrollTrigger: { trigger: node, start: 'top top', end: 'bottom top', scrub: 1.1 } }))
+      gsap.to('.hero-content', { yPercent: 28, scale: .9, opacity: .12, ease: 'none', scrollTrigger: { trigger: node, start: '12% top', end: 'bottom top', scrub: 1 } })
+    }, node); return () => ctx.revert()
   }, [])
-
   const move = (event: React.MouseEvent<HTMLElement>) => {
-    if (window.matchMedia('(pointer: coarse)').matches) return
-    const x = (event.clientX / window.innerWidth - .5) * 10
-    const y = (event.clientY / window.innerHeight - .5) * 6
-    gsap.to('.hero-image', { x, y, duration: 1.5, overwrite: 'auto' })
-    gsap.to('.hero-title-wrap', { x: -x * .28, y: -y * .2, duration: 1.2, overwrite: 'auto' })
+    if (window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
+    const rect = event.currentTarget.getBoundingClientRect(); const x = event.clientX / rect.width - .5; const y = event.clientY / rect.height - .5
+    event.currentTarget.querySelectorAll<HTMLElement>('.hero-depth').forEach((layer) => { const depth = Number(layer.dataset.depth ?? 1); gsap.to(layer, { x: x * depth * 8, y: y * depth * 4, duration: 1.2, overwrite: 'auto' }) })
   }
-
-  return (
-    <section className="hero-section" id="top" ref={root} onMouseMove={move}>
-      <div className="hero-image" style={{ backgroundImage: `url(${media.images.hero})` }} />
-      <div className="hero-clouds" />
-      <div className="hero-police"><i /><i /></div>
-      <div className="hero-vignette" />
-      <div className="hero-content">
-        <span className="hero-location">VICE COUNTY · LEONIDA <b>26° / 18:17</b></span>
-        <div className="hero-title-wrap"><BrandMark /></div>
-        <p className="hero-tagline">Everyone has something to lose.</p>
-        <div className="hero-cta-row">
-          <button className="cta cta-primary" onClick={() => { onTrailer(); onInteract() }}><Play size={17} fill="currentColor" /> WATCH CONCEPT TRAILER</button>
-          <button className="cta cta-ghost" onClick={() => { document.getElementById('city')?.scrollIntoView({ behavior: 'smooth' }); onInteract() }}><Route size={17} /> EXPLORE VICE CITY</button>
-        </div>
-      </div>
-      <div className="hero-bottom"><span>SCROLL TO CROSS THE COUNTY LINE</span><ChevronDown /><span>AN ORIGINAL FAN CONCEPT</span></div>
-    </section>
-  )
+  return <section className="hero-section hero-v2" id="top" ref={root} onMouseMove={move}>
+    <div className="hero-depth hero-layer hero-layer-sky" data-depth="1" data-scroll="4" style={{ backgroundImage: `url(${media.images.hero})` }}/>
+    <div className="hero-depth hero-layer hero-layer-city" data-depth="2" data-scroll="7"/>
+    <div className="hero-depth hero-layer hero-layer-street" data-depth="3" data-scroll="11"/>
+    <div className="hero-depth hero-layer hero-layer-story" data-depth="4" data-scroll="15"><picture><source media="(max-width: 700px)" srcSet={media.images.vehicle.small}/><img src={media.images.vehicle.src} alt="A waiting getaway coupe beside two figures"/></picture><span className="hero-story-caption"><b>18:17</b> THE DROP WAS SUPPOSED TO BE SIMPLE</span></div>
+    <div className="hero-depth hero-layer hero-layer-atmosphere" data-depth="5" data-scroll="19"/><div className="hero-police"><i/><i/></div><div className="hero-vignette"/>
+    <div className="hero-content"><span className="hero-location">VICE COUNTY · LEONIDA <b>26° / 18:17</b></span><div className="hero-title-wrap"><BrandMark/></div><p className="hero-tagline">Everyone has something to lose.</p><div className="hero-cta-row"><button className="cta cta-primary" onClick={() => { onTrailer(); onInteract() }}><Play size={17} fill="currentColor"/> WATCH CONCEPT TRAILER</button><button className="cta cta-ghost" onClick={() => { document.getElementById('city')?.scrollIntoView({ behavior: 'smooth' }); onInteract() }}><Route size={17}/> EXPLORE VICE CITY</button></div></div>
+    <div className="hero-bottom"><span>SCROLL TO CROSS THE COUNTY LINE</span><ChevronDown/><span>AN ORIGINAL FAN CONCEPT</span></div>
+  </section>
 }
