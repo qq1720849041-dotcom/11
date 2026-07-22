@@ -6,9 +6,9 @@ import { BrandMark } from './BrandMark'
 type Props = { onComplete: () => void }
 const shots = [
   { image: media.images.districts.sunset, label: 'BEACH CAM 09', mode: 'wide' },
-  { image: media.images.districts.midnight, label: 'UNIT 31 / PURSUIT', mode: 'bodycam' },
-  { image: media.images.districts.neon, label: '@VICE_NIGHTS / LIVE', mode: 'phone' },
-  { image: media.images.districts.port, label: 'EVIDENCE 611 / CASH', mode: 'evidence' },
+  { image: media.images.news.live, label: 'UNIT 31 / PURSUIT', mode: 'bodycam' },
+  { image: media.images.news.social, label: '@VICE_NIGHTS / LIVE', mode: 'phone' },
+  { image: media.images.news.cctv, label: 'EVIDENCE 611 / PORT', mode: 'evidence' },
   { image: { src: media.images.mara, small: media.images.mara }, label: 'SUBJECT VC-09-1147', mode: 'portrait' },
   { image: { src: media.images.hero, small: media.images.hero }, label: 'VICE COUNTY / 18:17', mode: 'hero' },
 ] as const

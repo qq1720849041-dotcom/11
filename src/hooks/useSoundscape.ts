@@ -1,81 +1,60 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { media } from '../config/media'
 
-type AudioNodes = {
-  context: AudioContext
-  master: GainNode
-  oscillators: OscillatorNode[]
-  noise: AudioBufferSourceNode
-}
+const TARGET_VOLUME = .34
 
 export function useSoundscape() {
   const [enabled, setEnabled] = useState(false)
-  const nodes = useRef<AudioNodes | null>(null)
+  const enabledRef = useRef(false)
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const clickContext = useRef<AudioContext | null>(null)
+  const frame = useRef<number | null>(null)
+
+  const cancelFade = () => { if (frame.current !== null) cancelAnimationFrame(frame.current); frame.current = null }
+  const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
+    const node = audio.current; if (!node) return
+    cancelFade(); const from = node.volume; const started = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - started) / duration)
+      node.volume = from + (target - from) * (1 - Math.cos(progress * Math.PI)) / 2
+      if (progress < 1) frame.current = requestAnimationFrame(tick)
+      else { frame.current = null; onDone?.() }
+    }
+    frame.current = requestAnimationFrame(tick)
+  }, [])
 
   const stop = useCallback(() => {
-    const active = nodes.current
-    if (!active) return
-    active.master.gain.cancelScheduledValues(active.context.currentTime)
-    active.master.gain.linearRampToValueAtTime(0, active.context.currentTime + 0.35)
-    window.setTimeout(() => active.context.close().catch(() => undefined), 450)
-    nodes.current = null
-    setEnabled(false)
-  }, [])
+    enabledRef.current = false; setEnabled(false)
+    fadeTo(0, 420, () => { const node = audio.current; if (!node) return; node.pause(); node.currentTime = 0; audio.current = null })
+    void clickContext.current?.close().catch(() => undefined); clickContext.current = null
+  }, [fadeTo])
 
   const start = useCallback(() => {
-    if (nodes.current) return
-    const AudioContextClass = window.AudioContext
-    const context = new AudioContextClass()
-    const master = context.createGain()
-    master.gain.setValueAtTime(0, context.currentTime)
-    master.gain.linearRampToValueAtTime(0.055, context.currentTime + 1.2)
-    master.connect(context.destination)
-
-    const lowPass = context.createBiquadFilter()
-    lowPass.type = 'lowpass'
-    lowPass.frequency.value = 620
-    lowPass.connect(master)
-
-    const oscillators = [54, 83].map((frequency, index) => {
-      const oscillator = context.createOscillator()
-      const gain = context.createGain()
-      oscillator.type = index ? 'sine' : 'triangle'
-      oscillator.frequency.value = frequency
-      gain.gain.value = index ? 0.075 : 0.035
-      oscillator.connect(gain).connect(lowPass)
-      oscillator.start()
-      return oscillator
-    })
-
-    const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
-    const channel = buffer.getChannelData(0)
-    for (let i = 0; i < channel.length; i += 1) channel[i] = Math.random() * 2 - 1
-    const noise = context.createBufferSource()
-    const noiseGain = context.createGain()
-    noise.buffer = buffer
-    noise.loop = true
-    noiseGain.gain.value = 0.028
-    noise.connect(noiseGain).connect(lowPass)
-    noise.start()
-    nodes.current = { context, master, oscillators, noise }
-    setEnabled(true)
-  }, [])
+    if (audio.current) return
+    const node = new Audio(media.ambience); node.loop = true; node.preload = 'auto'; node.volume = 0
+    audio.current = node
+    void node.play().then(() => { enabledRef.current = true; setEnabled(true); fadeTo(TARGET_VOLUME, 1400) }).catch(() => { audio.current = null; enabledRef.current = false; setEnabled(false) })
+  }, [fadeTo])
 
   const toggle = useCallback(() => (enabled ? stop() : start()), [enabled, start, stop])
 
   const click = useCallback(() => {
-    const active = nodes.current
-    if (!active) return
-    const oscillator = active.context.createOscillator()
-    const gain = active.context.createGain()
-    oscillator.frequency.setValueAtTime(220, active.context.currentTime)
-    oscillator.frequency.exponentialRampToValueAtTime(110, active.context.currentTime + 0.08)
-    gain.gain.setValueAtTime(0.045, active.context.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, active.context.currentTime + 0.1)
-    oscillator.connect(gain).connect(active.master)
-    oscillator.start()
-    oscillator.stop(active.context.currentTime + 0.11)
+    if (!enabledRef.current) return
+    const context = clickContext.current ?? new AudioContext(); clickContext.current = context
+    const oscillator = context.createOscillator(); const gain = context.createGain()
+    oscillator.type = 'triangle'; oscillator.frequency.setValueAtTime(260, context.currentTime); oscillator.frequency.exponentialRampToValueAtTime(130, context.currentTime + .065)
+    gain.gain.setValueAtTime(.018, context.currentTime); gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .08)
+    oscillator.connect(gain).connect(context.destination); oscillator.start(); oscillator.stop(context.currentTime + .085)
   }, [])
 
-  useEffect(() => stop, [stop])
+  useEffect(() => {
+    const onVisibility = () => {
+      const node = audio.current; if (!node || !enabledRef.current) return
+      if (document.hidden) node.pause()
+      else void node.play().then(() => fadeTo(TARGET_VOLUME, 500)).catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => { document.removeEventListener('visibilitychange', onVisibility); cancelFade(); audio.current?.pause(); void clickContext.current?.close().catch(() => undefined) }
+  }, [fadeTo])
   return { enabled, toggle, click }
 }

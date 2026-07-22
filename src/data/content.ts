@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Anchor, Building2, CarFront, FerrisWheel, Map, MoonStar, Palmtree, Radio, Ship, Waves } from 'lucide-react'
 
 export type DistrictTone = 'sunset' | 'midnight' | 'neon' | 'glades' | 'port' | 'suburbs'
+export type NewsMediaKey = 'live' | 'social' | 'bolo' | 'cctv' | 'radio'
 export type District = { name: string; tag: string; copy: string; detail: string; icon: LucideIcon; tone: DistrictTone; coordinates: string; risk: string; status: string; population: string }
 
 export const districts: District[] = [
@@ -19,11 +20,11 @@ export const characters = [
 ] as const
 
 export const newsItems = [
-  { type: 'LIVE', title: 'Midnight chase closes Ocean Drive', meta: 'VNN 8 · 00:42:18', className: 'news-main', icon: Radio, tone: 'midnight' as DistrictTone },
-  { type: 'SOCIAL', title: '“Tell me that was not a yacht on the freeway.”', meta: '@lilpelican · 18K views', className: 'news-phone', icon: FerrisWheel, tone: 'neon' as DistrictTone },
-  { type: 'BOLO', title: 'Dark coupe. No plates. Two occupants.', meta: 'VICE COUNTY SHERIFF', className: 'news-bolo', icon: CarFront, tone: 'sunset' as DistrictTone },
-  { type: 'CCTV', title: 'Container 611 went missing at 03:17', meta: 'PORT CAM 04 · REC', className: 'news-cctv', icon: Ship, tone: 'port' as DistrictTone },
-  { type: 'RADIO', title: 'Storm warning / all bridges open', meta: '88.7 VICE FM', className: 'news-radio', icon: Anchor, tone: 'glades' as DistrictTone },
+  { type: 'LIVE', title: 'Midnight chase closes Ocean Drive', meta: 'VNN 8 · 00:42:18', className: 'news-main', icon: Radio, media: 'live' as NewsMediaKey, caseId: 'VC-26-0718', location: 'Ocean Drive / 14th Street', status: 'ACTIVE PURSUIT', detail: 'Traffic cameras tracked a dark grand tourer crossing three police cordons before disappearing below the MacArthur interchange. Two occupants are believed to be involved.' },
+  { type: 'SOCIAL', title: '“Tell me that was not a yacht on the freeway.”', meta: '@lilpelican · 18K views', className: 'news-phone', icon: FerrisWheel, media: 'social' as NewsMediaKey, caseId: 'SOC-8840', location: 'South Ocean / Rooftop 9', status: 'UNVERIFIED', detail: 'A vertical livestream captured a county helicopter sweeping the beachfront moments after reports of a stolen marine vessel blocking the causeway.' },
+  { type: 'BOLO', title: 'Dark coupe. No plates. Two occupants.', meta: 'VICE COUNTY SHERIFF', className: 'news-bolo', icon: CarFront, media: 'bolo' as NewsMediaKey, caseId: 'BOLO-0911', location: 'County Route 41', status: 'DO NOT APPROACH', detail: 'Vehicle is a black late-model coupe with rear damage and no visible plates. Last recorded travelling west at high speed. Occupants may be armed.' },
+  { type: 'CCTV', title: 'Container 611 went missing at 03:17', meta: 'PORT CAM 04 · REC', className: 'news-cctv', icon: Ship, media: 'cctv' as NewsMediaKey, caseId: 'PORT-611', location: 'Berth 4 / Stack C', status: 'ACCESS RESTRICTED', detail: 'Port records show no scheduled movement, yet security footage captured an unmarked reach stacker removing container 611 during a ninety-second camera outage.' },
+  { type: 'RADIO', title: 'Storm warning / all bridges open', meta: '88.7 VICE FM', className: 'news-radio', icon: Anchor, media: 'radio' as NewsMediaKey, caseId: 'WX-334', location: 'Vice County Broadcast', status: 'ADVISORY', detail: 'Emergency radio traffic reports a fast-moving tropical cell over the county. Bridges remain open, while marine patrol asks all civilian traffic to clear the north channel.' },
 ]
 
 export const worldStats = [

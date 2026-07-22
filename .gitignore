@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 qa/
+production/vice-trailer/.bin/
+production/vice-trailer/renders/
+.hyperframes/
