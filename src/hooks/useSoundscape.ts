@@ -3,12 +3,13 @@ import { media } from '../config/media'
 
 const TARGET_VOLUME = .34
 
-export function useSoundscape() {
+export function useSoundscape({ trailerActive = false }: { trailerActive?: boolean } = {}) {
   const [enabled, setEnabled] = useState(false)
   const enabledRef = useRef(false)
   const audio = useRef<HTMLAudioElement | null>(null)
   const clickContext = useRef<AudioContext | null>(null)
   const frame = useRef<number | null>(null)
+  const trailerRef = useRef(trailerActive)
 
   const cancelFade = () => { if (frame.current !== null) cancelAnimationFrame(frame.current); frame.current = null }
   const fadeTo = useCallback((target: number, duration: number, onDone?: () => void) => {
@@ -33,7 +34,11 @@ export function useSoundscape() {
     if (audio.current) return
     const node = new Audio(media.ambience); node.loop = true; node.preload = 'auto'; node.volume = 0
     audio.current = node
-    void node.play().then(() => { enabledRef.current = true; setEnabled(true); fadeTo(TARGET_VOLUME, 1400) }).catch(() => { audio.current = null; enabledRef.current = false; setEnabled(false) })
+    void node.play().then(() => {
+      enabledRef.current = true; setEnabled(true)
+      if (trailerRef.current) { node.volume = 0; node.pause() }
+      else fadeTo(TARGET_VOLUME, 1400)
+    }).catch(() => { audio.current = null; enabledRef.current = false; setEnabled(false) })
   }, [fadeTo])
 
   const toggle = useCallback(() => (enabled ? stop() : start()), [enabled, start, stop])
@@ -48,10 +53,24 @@ export function useSoundscape() {
   }, [])
 
   useEffect(() => {
+    trailerRef.current = trailerActive
+    const node = audio.current
+    if (!node || !enabledRef.current) return
+    if (trailerActive) {
+      fadeTo(0, 420, () => { if (trailerRef.current) node.pause() })
+      return
+    }
+    if (!document.hidden) {
+      node.volume = 0
+      void node.play().then(() => fadeTo(TARGET_VOLUME, 500)).catch(() => undefined)
+    }
+  }, [fadeTo, trailerActive])
+
+  useEffect(() => {
     const onVisibility = () => {
       const node = audio.current; if (!node || !enabledRef.current) return
       if (document.hidden) node.pause()
-      else void node.play().then(() => fadeTo(TARGET_VOLUME, 500)).catch(() => undefined)
+      else if (!trailerRef.current) { node.volume = 0; void node.play().then(() => fadeTo(TARGET_VOLUME, 500)).catch(() => undefined) }
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => { document.removeEventListener('visibilitychange', onVisibility); cancelFade(); audio.current?.pause(); void clickContext.current?.close().catch(() => undefined) }

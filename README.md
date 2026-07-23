@@ -1,19 +1,19 @@
 # VICE AFTER DARK
 
-一个原创、非官方的开放世界犯罪游戏粉丝概念网站。项目以电影预告片的镜头语言呈现一座虚构的热带海滨城市，保留开场、Hero、城市、角色档案、新闻墙、PBR 车库、世界数据、Trailer 和 Footer 九个完整章节。
+一个原创、非官方的开放世界犯罪游戏粉丝概念网站。项目以电影预告片的镜头语言呈现虚构的热带海滨城市，并完整保留开场、Hero、城市、角色档案、新闻墙、互动式车库、世界数据、Trailer 与 Footer。
 
 > This is an unofficial fan-made concept project and is not affiliated with Rockstar Games or Take-Two Interactive.
 
 ## 本地运行
 
-需要 Node.js 20 或更高版本。
+建议使用 Node.js 20 或更高版本。
 
 ```bash
 npm install
 npm run dev
 ```
 
-生产检查：
+生产检查与预览：
 
 ```bash
 npm run check
@@ -31,51 +31,44 @@ npm run preview
 
 ## 核心实现
 
-- 7–9 秒、六镜头电影开场；支持跳过、`sessionStorage` 单次播放和 `prefers-reduced-motion`。
-- Hero 分为天空、城市、街道、双主角与逃逸车辆、空气层五级景深。
+- 7～9 秒、六镜头电影开场，支持跳过、`sessionStorage` 单次播放与 `prefers-reduced-motion`。
+- Hero 采用天空、城市、街道、人物与车辆、烟雾颗粒五层景深。
 - 六个地区使用六套独立 WebP 场景，并提供可键盘操作的地区档案弹窗。
-- 新闻墙使用五套独立 WebP 素材，分别对应追车直播、手机视频、BOLO、港口 CCTV 和电台调度；每条都能打开案件档案。
-- 桌面端与移动端都先显示高清静态车辆海报，只有用户点击后才加载 CC0 GLB；WebGL 或模型失败时自动回退。
-- Trailer 是一支 35 秒、1080p 的原创概念短片，使用真实 `<video>`，支持播放、暂停、进度、音量、全屏和 Esc 关闭。
-- 环境音为原创 48 秒循环 MP3，默认静音，手动开启后渐入，切到后台自动暂停。
-- 所有弹窗均有焦点锁定，关闭后焦点会返回原按钮。
+- 新闻墙使用独立新闻素材；SOCIAL 卡片为真实 9:16 循环短视频，按视口与悬停状态播放。
+- 默认展示高质量静态车辆海报，用户主动进入后才加载 CC0 GLB 互动模式；WebGL 或模型失败时自动回退。
+- 35 秒、1080p 原创概念预告片使用原生 `<video>`，支持播放、暂停、进度、音量、全屏与 Esc 关闭。
+- 环境音默认静音；预告片播放时环境音自动渐弱暂停，关闭后仅在用户此前启用时恢复。
+- 弹窗具有焦点锁定，关闭后焦点返回原触发按钮。
 
-## 素材替换
+## 素材目录
 
-所有可替换媒体统一登记在 `src/config/media.ts`。
-
-```text
-src/assets/images/districts   六个地区主视觉与小屏版本
-src/assets/images/hero        Hero 双主角前景及小屏版本
-src/assets/images/news        五套新闻素材及小屏版本
-src/assets/images/vehicles    车辆静态 fallback
-src/assets/images             角色图与共享主视觉
-src/assets/models             GLB/GLTF 模型与授权说明
-public/audio                  环境音 MP3
-src/assets/textures           可选 3D 纹理
-public/videos                 Trailer 视频
-public/og-image.webp          社交分享封面
-```
-
-替换素材时请保持文件名，或同步更新 `src/config/media.ts`。正式 Trailer 的替换位置是：
+所有运行时媒体路径集中在 `src/config/media.ts` 管理。
 
 ```text
-public/videos/concept-trailer.mp4
+src/assets/images/districts      六个地区场景
+src/assets/images/hero           Hero 分层素材
+src/assets/images/news           新闻海报与移动端版本
+src/assets/images/vehicles       静态车辆主视觉
+src/assets/models                GLB 模型与许可说明
+src/assets/textures              3D 纹理
+public/audio                     环境音
+public/videos                    Trailer 与新闻短视频
+production/vice-trailer          Trailer 可编辑制作工程
+production/news-social-loop      SOCIAL 视频可编辑制作工程
 ```
 
-当前文件是项目内制作的 35 秒正式概念短片（1920×1080 / H.264 / AAC）。其 HyperFrames 源文件、设计规范、镜头时间线和原创配乐位于 `production/vice-trailer`，便于后续重渲染。
+关键可替换文件：
 
-## 3D 模型授权
+- `public/videos/concept-trailer.mp4`：35 秒 16:9 预告片。
+- `public/videos/news/social-video.mp4`：4 秒 9:16 静音 SOCIAL 循环视频。
+- `public/audio/vice-ambience.mp3`：环境音。
+- `src/assets/models/toy-car.glb`：按需加载的互动式车辆模型。
+- `src/assets/models/MODEL-LICENSE.md`：车辆模型来源、许可与保留说明。
 
-车库使用 Khronos glTF Sample Assets 的 `Toy Car` 作为 PBR 基础模型，采用 CC0 授权。详情见 `src/assets/models/TOY-CAR-LICENSE.md`。项目不包含 Rockstar 官方车辆模型、Logo 或角色素材。
+替换媒体时保持路径不变即可；若更换路径，请同步修改 `src/config/media.ts`。
 
-## GitHub Pages
+## 部署
 
-`.github/workflows/deploy-pages.yml` 会在 `main` 分支推送后自动：
+仓库包含 `.github/workflows/deploy-pages.yml`。推送到 `main` 后，GitHub Actions 会执行类型检查与 Vite 构建，并自动发布 GitHub Pages。
 
-1. 安装依赖；
-2. 执行 lint、TypeScript 与生产构建；
-3. 按仓库名设置 Vite base path；
-4. 上传并部署 `dist/client` 到 GitHub Pages。
-
-仓库的 **Settings → Pages → Build and deployment → Source** 需要设置为 **GitHub Actions**。
+线上地址：<https://qq1720849041-dotcom.github.io/11/>

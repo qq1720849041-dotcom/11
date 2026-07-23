@@ -25,4 +25,5 @@ dist-ssr
 qa/
 production/vice-trailer/.bin/
 production/vice-trailer/renders/
+production/news-social-loop/renders/
 .hyperframes/

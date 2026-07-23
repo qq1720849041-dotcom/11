@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vice County Social Loop</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:900px;height:1600px;overflow:hidden;background:#070611}.root{position:relative;width:900px;height:1600px;overflow:hidden;background:#070611}.plate{position:absolute;inset:-70px;width:1040px;height:1740px;object-fit:cover;object-position:center 38%;will-change:transform,filter}.night-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,17,.08),rgba(7,6,17,.34) 78%,rgba(7,6,17,.58));pointer-events:none}.siren{position:absolute;inset:-12%;opacity:0;mix-blend-mode:screen;pointer-events:none}.siren.red{background:linear-gradient(105deg,rgba(255,79,135,.52),transparent 46%)}.siren.blue{background:linear-gradient(255deg,rgba(112,103,244,.5),transparent 48%)}.searchlight{position:absolute;top:-280px;left:-420px;width:430px;height:1700px;transform-origin:50% 0;background:linear-gradient(90deg,transparent,rgba(244,238,232,.02) 20%,rgba(244,238,232,.22) 54%,rgba(244,238,232,.02) 78%,transparent);clip-path:polygon(47% 0,55% 0,100% 100%,0 100%);filter:blur(18px);mix-blend-mode:screen;opacity:.58;pointer-events:none}.flare{position:absolute;right:105px;top:150px;width:34px;height:34px;border-radius:50%;background:#f4eee8;box-shadow:0 0 24px #f4eee8,0 0 75px rgba(244,238,232,.72);opacity:.5}.grain{position:absolute;inset:0;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}.scanlines{position:absolute;inset:0;opacity:.08;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.55) 6px);pointer-events:none}
+  </style>
+</head>
+<body>
+  <div id="root" class="root" data-composition-id="main" data-width="900" data-height="1600" data-start="0" data-duration="4">
+    <img class="plate" src="assets/social.webp" alt="" data-layout-allow-overflow />
+    <div class="night-shade"></div>
+    <div class="siren red" data-layout-ignore></div>
+    <div class="siren blue" data-layout-ignore></div>
+    <div class="searchlight" data-layout-ignore></div>
+    <div class="flare" data-layout-ignore></div>
+    <div class="grain" data-layout-ignore></div>
+    <div class="scanlines" data-layout-ignore></div>
+  </div>
+  <script>
+    window.__timelines=window.__timelines||{};
+    var tl=gsap.timeline({paused:true});
+    tl.set('.plate',{x:-8,y:4,scale:1.055,rotation:-.22},0)
+      .to('.plate',{x:13,y:-10,scale:1.09,rotation:.28,duration:1.95,ease:'sine.inOut'},.1)
+      .to('.plate',{x:-8,y:4,scale:1.055,rotation:-.22,duration:1.95,ease:'sine.inOut'},2.05)
+      .fromTo('.searchlight',{x:-40,rotation:-17},{x:1110,rotation:15,duration:2.5,ease:'sine.inOut'},.2)
+      .to('.searchlight',{opacity:.15,duration:.28,ease:'power2.in'},2.45)
+      .set('.searchlight',{x:-40,rotation:-17},2.76)
+      .to('.searchlight',{opacity:.58,duration:.38,ease:'power3.out'},3.25)
+      .to('.siren.red',{opacity:.34,duration:.18,ease:'power3.out'},.28)
+      .to('.siren.red',{opacity:.03,duration:.3,ease:'power2.in'},.5)
+      .to('.siren.blue',{opacity:.32,duration:.2,ease:'power4.out'},.83)
+      .to('.siren.blue',{opacity:.02,duration:.32,ease:'sine.in'},1.08)
+      .to('.siren.red',{opacity:.26,duration:.2,ease:'expo.out'},2.18)
+      .to('.siren.red',{opacity:0,duration:.34,ease:'power1.in'},2.43)
+      .to('.siren.blue',{opacity:.3,duration:.18,ease:'power3.out'},3.02)
+      .to('.siren.blue',{opacity:0,duration:.42,ease:'sine.in'},3.3)
+      .to('.flare',{opacity:.82,scale:1.18,duration:1.1,ease:'sine.inOut'},.5)
+      .to('.flare',{opacity:.5,scale:1,duration:1.1,ease:'sine.inOut'},1.6)
+      .to('.flare',{opacity:.74,scale:1.12,duration:.62,ease:'power1.inOut'},2.7)
+      .to('.flare',{opacity:.5,scale:1,duration:.67,ease:'sine.inOut'},3.33);
+    window.__timelines.main=tl;
+  </script>
+</body>
+</html>

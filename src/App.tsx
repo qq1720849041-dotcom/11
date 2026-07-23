@@ -35,7 +35,7 @@ function DeferredVehicleShowroom({ onInteract }: { onInteract: () => void }) {
 function App() {
   const [intro, setIntro] = useState(() => sessionStorage.getItem('vice-intro-played') !== 'true')
   const [trailer, setTrailer] = useState(false)
-  const { enabled, toggle, click } = useSoundscape()
+  const { enabled, toggle, click } = useSoundscape({ trailerActive: trailer })
   const closeTrailer = useCallback(() => setTrailer(false), [])
 
   useEffect(() => {

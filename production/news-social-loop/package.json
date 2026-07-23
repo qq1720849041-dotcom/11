@@ -1,0 +1,9 @@
+{
+  "name": "vice-social-loop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npx --yes hyperframes@0.7.66 check",
+    "render": "npx --yes hyperframes@0.7.66 render"
+  }
+}

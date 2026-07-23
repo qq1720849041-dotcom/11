@@ -52,6 +52,11 @@ export const media = {
     },
   },
   models: { vehicle: vehicleModel },
+  videos: {
+    news: {
+      social: `${import.meta.env.BASE_URL}videos/news/social-video.mp4`,
+    },
+  },
   trailer: `${import.meta.env.BASE_URL}videos/concept-trailer.mp4`,
   ambience: `${import.meta.env.BASE_URL}audio/vice-ambience.mp3`,
 } as const
