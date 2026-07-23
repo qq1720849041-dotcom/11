@@ -29,7 +29,7 @@ function DeferredVehicleShowroom({ onInteract }: { onInteract: () => void }) {
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
-  return <div ref={gate}>{ready ? <Suspense fallback={<section id="vehicles" className="garage-loading"><span>OPENING GARAGE / 正在打开车库 / 04</span></section>}><VehicleShowroom onInteract={onInteract} /></Suspense> : <section id="vehicles" className="garage-loading"><span>GARAGE STANDBY / 车库待命 / 04</span></section>}</div>
+  return <div ref={gate}>{ready ? <Suspense fallback={<section id="vehicles" className="garage-loading"><span>OPENING GARAGE / 04</span></section>}><VehicleShowroom onInteract={onInteract} /></Suspense> : <section id="vehicles" className="garage-loading"><span>GARAGE STANDBY / 04</span></section>}</div>
 }
 
 function App() {

@@ -1,7 +1,7 @@
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Gauge, Lightbulb, LoaderCircle, Rotate3D, View } from 'lucide-react'
-import { Component, Suspense, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from 'react'
+import { Component, Suspense, useCallback, useEffect, useMemo, useState, type ErrorInfo, type ReactNode, type TransitionEvent } from 'react'
 import { Color, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap } from 'three'
 import { media } from '../config/media'
 import { SectionHeader } from './SectionHeader'
@@ -109,20 +109,30 @@ export function VehicleShowroom({ onInteract }: { onInteract: () => void }) {
   const [mobile, setMobile] = useState(false)
   const [show3d, setShow3d] = useState(false)
   const [modelReady, setModelReady] = useState(false)
+  const [transitionComplete, setTransitionComplete] = useState(false)
   const [modelError, setModelError] = useState(false)
   const [webgl] = useState(canUseWebGL)
   useEffect(() => { const query = matchMedia('(max-width: 700px)'); const update = () => setMobile(query.matches); update(); query.addEventListener('change', update); return () => query.removeEventListener('change', update) }, [])
-  const interactive = webgl && show3d && modelReady && !modelError
-  const load3d = () => { if (show3d) return; setModelReady(false); setModelError(false); setShow3d(true); onInteract() }
-  const fail3d = () => { setModelError(true); setModelReady(false); setShow3d(false) }
+  useEffect(() => {
+    if (!modelReady || transitionComplete) return
+    const fallback = window.setTimeout(() => setTransitionComplete(true), 750)
+    return () => window.clearTimeout(fallback)
+  }, [modelReady, transitionComplete])
+  const interactive = webgl && show3d && modelReady && transitionComplete && !modelError
+  const load3d = () => { if (show3d) return; setModelReady(false); setTransitionComplete(false); setModelError(false); setShow3d(true); onInteract() }
+  const ready3d = useCallback(() => setModelReady(true), [])
+  const fail3d = useCallback(() => { setModelError(true); setModelReady(false); setTransitionComplete(false); setShow3d(false) }, [])
+  const finishTransition = (event: TransitionEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget && event.propertyName === 'opacity' && modelReady) setTransitionComplete(true)
+  }
 
   return <section id="vehicles" className={`vehicles-section vehicles-v2 env-${environment.toLowerCase()} section-pad`}>
-    <SectionHeader index="04" label="THE GARAGE / 互动式车库" title={<>Built for the <em>last exit.</em></>} copy="The Strider V8. A fictional grand tourer made for heat, distance and very short goodbyes. / 为热浪、公路与最后一次逃离而生。"/>
+    <SectionHeader index="04" label="THE GARAGE" title={<>Built for the <em>last exit.</em></>} copy={<>The Strider V8. A fictional grand tourer made for heat, distance and very short goodbyes.<small>为公路、热浪与最后一次逃离而生。</small></>}/>
     <div className="showroom"><div className="showroom-grid"/><div className="showroom-glow"/><div className="vehicle-name"><span>VAPIDUS / 1987</span><strong>STRIDER</strong><i>V8</i></div>
       <div className="canvas-shell" aria-label={interactive ? 'Interactive PBR vehicle model' : 'Static preview of the Strider vehicle'}>
-        {(!show3d || !modelReady) && <div className="vehicle-static"><picture><source media="(max-width: 700px)" srcSet={media.images.vehicle.small}/><img src={media.images.vehicle.src} alt={media.images.vehicle.alt}/></picture>{webgl && !modelError && !show3d && <div className="vehicle-static-action"><button onClick={load3d} disabled={show3d}><View/> ENTER INTERACTIVE GARAGE / 进入互动车库</button><p>LOAD THE INTERACTIVE GARAGE TO CUSTOMIZE<small>加载互动模式后可自定义车辆</small></p></div>}{(!webgl || modelError) && <span className="vehicle-fallback"><b>{webgl ? '3D MODEL UNAVAILABLE' : 'WEBGL UNAVAILABLE'}</b><small>STATIC CINEMATIC VIEW ACTIVE / 当前显示静态电影画面</small></span>}</div>}
-        {show3d && <div className={`garage-canvas ${modelReady ? 'is-ready' : ''}`}><VehicleBoundary onError={fail3d}><GarageScene paint={paint.value} lights={lights} environment={environment} mobile={mobile} onReady={() => setModelReady(true)}/></VehicleBoundary></div>}
-        {show3d && !modelReady && <div className="vehicle-loading" role="status"><LoaderCircle/> BUILDING PBR GARAGE / 正在构建互动场景</div>}
+        <div className={['vehicle-static', show3d && !modelReady ? 'is-loading' : '', modelReady ? 'is-fading-out' : '', transitionComplete ? 'is-hidden' : ''].filter(Boolean).join(' ')}><picture><source media="(max-width: 700px)" srcSet={media.images.vehicle.small}/><img src={media.images.vehicle.src} alt={media.images.vehicle.alt}/></picture>{webgl && !modelError && !show3d && <div className="vehicle-static-action"><button onClick={load3d} disabled={show3d}><View/><span>ENTER INTERACTIVE GARAGE<small>进入3D车库</small></span></button><p>LOAD THE INTERACTIVE GARAGE TO CUSTOMIZE</p></div>}{(!webgl || modelError) && <span className="vehicle-fallback"><b>{webgl ? '3D MODEL UNAVAILABLE' : 'WEBGL UNAVAILABLE'}</b><small>当前显示静态电影画面</small></span>}</div>
+        {show3d && <div className={`garage-canvas ${modelReady ? 'is-ready' : ''}`} onTransitionEnd={finishTransition}><VehicleBoundary onError={fail3d}><GarageScene paint={paint.value} lights={lights} environment={environment} mobile={mobile} onReady={ready3d}/></VehicleBoundary></div>}
+        {show3d && !modelReady && <div className="vehicle-loading" role="status"><LoaderCircle/><span>BUILDING PBR GARAGE<small>正在加载3D场景</small></span></div>}
       </div>
       {interactive && <div className="drag-hint garage-control-reveal"><Rotate3D/> DRAG TO ORBIT</div>}
       {interactive && <div className="vehicle-controls garage-control-reveal"><div className="paint-control"><span>PAINT / {paint.name.toUpperCase()}</span><div>{paints.map((item) => <button key={item.name} className={paint.name === item.name ? 'active' : ''} style={{ '--swatch': item.value } as React.CSSProperties} onClick={() => { setPaint(item); onInteract() }} aria-label={`Select ${item.name} paint`}/>)}</div></div><button className={lights ? 'active light-control' : 'light-control'} onClick={() => { setLights(!lights); onInteract() }}><Lightbulb/> HEADLIGHTS <b>{lights ? 'ON' : 'OFF'}</b></button><div className="env-control">{environments.map((item) => <button key={item} className={environment === item ? 'active' : ''} onClick={() => { setEnvironment(item); onInteract() }}>{item}</button>)}</div></div>}

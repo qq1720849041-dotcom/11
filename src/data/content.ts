@@ -28,7 +28,7 @@ export const newsItems = [
 ]
 
 export const worldStats = [
-  { value: 6, suffix: '', label: 'DISTRICTS / 区域', note: 'Each with its own pulse' }, { value: 847, suffix: ' KM', label: 'OPEN ROADS / 道路', note: 'Not all lead home' },
-  { value: 126, suffix: '', label: 'NIGHT SPOTS / 夜生活', note: 'Last call never comes' }, { value: 74, suffix: '', label: 'VEHICLE TYPES / 载具', note: 'Built to disappear' },
-  { value: 2319, suffix: '+', label: 'LIVE INCIDENTS / 事件', note: 'The city keeps score' }, { value: 53, suffix: ' KM', label: 'COASTLINE / 海岸线', note: 'Paradise has an edge' },
+  { value: 6, suffix: '', label: 'DISTRICTS', note: 'Each with its own pulse' }, { value: 847, suffix: ' KM', label: 'OPEN ROADS', note: 'Not all lead home' },
+  { value: 126, suffix: '', label: 'NIGHT SPOTS', note: 'Last call never comes' }, { value: 74, suffix: '', label: 'VEHICLE TYPES', note: 'Built to disappear' },
+  { value: 2319, suffix: '+', label: 'LIVE INCIDENTS', note: 'The city keeps score' }, { value: 53, suffix: ' KM', label: 'COASTLINE', note: 'Paradise has an edge' },
 ]

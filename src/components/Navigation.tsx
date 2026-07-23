@@ -10,7 +10,11 @@ gsap.registerPlugin(ScrollToPlugin)
 type Props = { soundEnabled: boolean; onSoundToggle: () => void; onInteract: () => void }
 
 const links = [
-  ['CITY · 城市', 'city'], ['CHARACTERS · 角色', 'characters'], ['LIVE FEED · 快讯', 'news'], ['GARAGE · 车库', 'vehicles'], ['TRAILER · 预告', 'trailer'],
+  { label: 'CITY', mobileLabel: 'CITY / 城市', id: 'city' },
+  { label: 'CHARACTERS', mobileLabel: 'CHARACTERS / 角色', id: 'characters' },
+  { label: 'LIVE FEED', mobileLabel: 'LIVE FEED / 快讯', id: 'news' },
+  { label: 'GARAGE', mobileLabel: 'GARAGE / 车库', id: 'vehicles' },
+  { label: 'TRAILER', mobileLabel: 'TRAILER / 预告', id: 'trailer' },
 ]
 
 export function Navigation({ soundEnabled, onSoundToggle, onInteract }: Props) {
@@ -30,12 +34,12 @@ export function Navigation({ soundEnabled, onSoundToggle, onInteract }: Props) {
       <header className="nav-shell">
         <button className="nav-brand" onClick={() => visit('top')} aria-label="Back to top"><BrandMark compact /></button>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {links.map(([label, id]) => <button key={id} onClick={() => visit(id)}>{label}</button>)}
+          {links.map(({ label, id }) => <button key={id} onClick={() => visit(id)}>{label}</button>)}
         </nav>
         <div className="nav-actions">
-          <button className="sound-toggle" onClick={onSoundToggle} aria-label={soundEnabled ? 'Mute ambience' : 'Enable ambience'}>
+          <button className="sound-toggle" onClick={onSoundToggle} aria-label={soundEnabled ? 'Mute ambience / 关闭环境音' : 'Enable ambience / 开启环境音'}>
             {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-            <span>{soundEnabled ? 'SOUND ON · 声音开' : 'SOUND OFF · 声音关'}</span>
+            <span>{soundEnabled ? 'SOUND ON' : 'SOUND OFF'}</span>
           </button>
           <button className="menu-toggle" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
@@ -45,8 +49,8 @@ export function Navigation({ soundEnabled, onSoundToggle, onInteract }: Props) {
           <motion.div className="mobile-menu" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: .55, ease: [0.76, 0, 0.24, 1] }}>
             <button className="menu-close" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
             <span className="eyebrow">VICE COUNTY / 城市目录</span>
-            {links.map(([label, id], index) => <button className="mobile-link" key={id} onClick={() => visit(id)}><span>0{index + 1}</span>{label}</button>)}
-            <p>PARADISE HAS A PRICE. / 天堂从来都有代价。</p>
+            {links.map(({ mobileLabel, id }, index) => <button className="mobile-link" key={id} onClick={() => visit(id)}><span>0{index + 1}</span>{mobileLabel}</button>)}
+            <p>PARADISE HAS A PRICE.<small>天堂从来都有代价。</small></p>
           </motion.div>
         )}
       </AnimatePresence>
