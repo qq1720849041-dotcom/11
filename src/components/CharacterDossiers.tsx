@@ -13,7 +13,7 @@ export function CharacterDossiers({ onInteract }: { onInteract: () => void }) {
 
   return (
     <section id="characters" className="characters-section section-pad">
-      <SectionHeader index="02" label="PERSONS OF INTEREST" title={<>Trust gets you <em>killed.</em></>} copy="Two files. One city. A partnership written in disappearing ink." />
+      <SectionHeader index="02" label="PERSONS OF INTEREST / 重点人物" title={<>Trust gets you <em>killed.</em></>} copy="Two files. One city. A partnership written in disappearing ink. / 两份档案，一座城市，一段无法回头的关系。" />
       <div className="dossier-shell">
         <div className="dossier-tabs" role="tablist">
           {characters.map((person, index) => (
@@ -35,10 +35,10 @@ export function CharacterDossiers({ onInteract }: { onInteract: () => void }) {
               <h3>{character.name}</h3>
               <p className="character-bio">{character.bio}</p>
               <dl className="file-grid">
-                <div><dt>AGE</dt><dd>{character.age}</dd></div><div><dt>IDENTITY</dt><dd>{character.identity}</dd></div>
-                <div><dt>RELATIONSHIP</dt><dd>{character.status}</dd></div><div><dt>KNOWN AREA</dt><dd>{character.zone}</dd></div>
+                <div><dt>AGE / 年龄</dt><dd>{character.age}</dd></div><div><dt>IDENTITY / 身份</dt><dd>{character.identity}</dd></div>
+                <div><dt>RELATIONSHIP / 关系</dt><dd>{character.status}</dd></div><div><dt>KNOWN AREA / 活动区域</dt><dd>{character.zone}</dd></div>
               </dl>
-              <div className="danger-meter"><div><ShieldAlert size={17} /><span>DANGER INDEX</span><strong>{character.danger}%</strong></div><i><b style={{ width: `${character.danger}%` }} /></i></div>
+              <div className="danger-meter"><div><ShieldAlert size={17} /><span>DANGER INDEX / 危险等级</span><strong>{character.danger}%</strong></div><i><b style={{ width: `${character.danger}%` }} /></i></div>
               <div className="dossier-stamp">ACTIVE<br />SURVEILLANCE</div>
               <Fingerprint className="fingerprint" />
             </div>

@@ -69,7 +69,7 @@ export function NewsWall() {
   const [socialHovered, setSocialHovered] = useState(false)
   const image = active ? media.images.news[active.media] : null
   return <section id="news" className="news-section news-v2 section-pad">
-    <SectionHeader index="03" label="VICE LIVE" title={<>The city is <em>always recording.</em></>} copy="News feeds, bodycams and posts from a place where everyone is both witness and suspect."/>
+    <SectionHeader index="03" label="VICE LIVE / 城市快讯" title={<>The city is <em>always recording.</em></>} copy="News feeds, bodycams and posts from a place where everyone is both witness and suspect. / 每个人既是目击者，也可能成为嫌疑人。"/>
     <div className="news-ticker"><span>BREAKING</span><div>OCEAN DRIVE CLOSED EASTBOUND · HEAT ADVISORY UNTIL 8 PM · PORT AUTHORITY DENIES SECURITY BREACH · CALLER 6, YOU&apos;RE LIVE</div></div>
     <div className="news-grid">{newsItems.map((item, index) => {
       const Icon = item.icon

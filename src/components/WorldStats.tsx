@@ -32,7 +32,7 @@ export function WorldStats() {
   return (
     <section className="stats-section" ref={root}>
       <div className="stats-map"><div className="map-coast" /><div className="map-route route-a" /><div className="map-route route-b" /><i className="map-dot dot-a" /><i className="map-dot dot-b" /><i className="map-dot dot-c" /></div>
-      <div className="stats-title"><span className="eyebrow">VICE COUNTY BY THE NUMBERS</span><h2>A world that<br /><em>doesn't wait.</em></h2></div>
+      <div className="stats-title"><span className="eyebrow">VICE COUNTY BY THE NUMBERS / 城市数据</span><h2>A world that<br /><em>doesn't wait.</em></h2></div>
       <div className="stats-grid">
         {worldStats.map((stat) => <div className="stat" key={stat.label}><strong><Counter target={stat.value} suffix={stat.suffix} active={active} /></strong><span>{stat.label}</span><p>{stat.note}</p></div>)}
       </div>

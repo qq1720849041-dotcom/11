@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollToPlugin)
 type Props = { soundEnabled: boolean; onSoundToggle: () => void; onInteract: () => void }
 
 const links = [
-  ['CITY', 'city'], ['CHARACTERS', 'characters'], ['LIVE FEED', 'news'], ['GARAGE', 'vehicles'], ['TRAILER', 'trailer'],
+  ['CITY · 城市', 'city'], ['CHARACTERS · 角色', 'characters'], ['LIVE FEED · 快讯', 'news'], ['GARAGE · 车库', 'vehicles'], ['TRAILER · 预告', 'trailer'],
 ]
 
 export function Navigation({ soundEnabled, onSoundToggle, onInteract }: Props) {
@@ -35,7 +35,7 @@ export function Navigation({ soundEnabled, onSoundToggle, onInteract }: Props) {
         <div className="nav-actions">
           <button className="sound-toggle" onClick={onSoundToggle} aria-label={soundEnabled ? 'Mute ambience' : 'Enable ambience'}>
             {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-            <span>{soundEnabled ? 'SOUND ON' : 'SOUND OFF'}</span>
+            <span>{soundEnabled ? 'SOUND ON · 声音开' : 'SOUND OFF · 声音关'}</span>
           </button>
           <button className="menu-toggle" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button>
         </div>
@@ -44,9 +44,9 @@ export function Navigation({ soundEnabled, onSoundToggle, onInteract }: Props) {
         {open && (
           <motion.div className="mobile-menu" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: .55, ease: [0.76, 0, 0.24, 1] }}>
             <button className="menu-close" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
-            <span className="eyebrow">VICE COUNTY / DIRECTORY</span>
+            <span className="eyebrow">VICE COUNTY / 城市目录</span>
             {links.map(([label, id], index) => <button className="mobile-link" key={id} onClick={() => visit(id)}><span>0{index + 1}</span>{label}</button>)}
-            <p>PARADISE HAS A PRICE.</p>
+            <p>PARADISE HAS A PRICE. / 天堂从来都有代价。</p>
           </motion.div>
         )}
       </AnimatePresence>

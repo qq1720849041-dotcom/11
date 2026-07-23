@@ -45,6 +45,6 @@ export function OpeningSequence({ onComplete }: Props) {
   return <div className="intro intro-v2" ref={root}>
     <div className="intro-shots" aria-hidden="true">{shots.map((shot, index) => <div className={`intro-shot intro-shot-${index} intro-shot--${shot.mode}`} key={shot.label}><picture><source media="(max-width: 700px)" srcSet={shot.image.small}/><img src={shot.image.src} alt="" fetchPriority={index === 0 ? 'high' : 'auto'}/></picture><span className="intro-shot-label">{shot.label}</span><time>00:0{index + 1}:{12 + index * 7}</time></div>)}</div>
     <div className="intro-scan"/><div className="intro-flash"/><div className="intro-grain"/><div className="intro-brand"><BrandMark/></div>
-    <button className="skip-intro" onClick={finish}>SKIP INTRO <span>↗</span></button>
+    <button className="skip-intro" onClick={finish}>SKIP INTRO / 跳过片头 <span>↗</span></button>
   </div>
 }
